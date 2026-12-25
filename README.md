@@ -10,6 +10,20 @@ npm run dev      # Start local Vite dev server
 npm run build    # Type-check & compile production files directly into new_static_site/
 ```
 
+## Live Client Staging Preview (Netlify)
+
+This repository includes a preconfigured [`netlify.toml`](netlify.toml) for one-click client previews:
+
+- **Option A — Connect GitHub to Netlify (Auto-updates on every push):**
+  1. Sign in at `https://app.netlify.com/` → **Add new site → Import an existing project → GitHub**.
+  2. Choose **`Alphonseaaron/FIDIPA2`** — Netlify automatically detects `npm run build` and publishes `new_static_site/` via `netlify.toml`.
+  3. Click **Deploy site** and share the generated `https://<site-name>.netlify.app` preview link with your client.
+- **Option B — Instant Drag-and-Drop (Netlify Drop):**
+  1. Open `https://app.netlify.com/drop`.
+  2. Drag the local **`netlify_preview/`** folder directly onto the page for an instant live preview link.
+
+> Note: Netlify hosts static previews only (PHP does not run on Netlify). Native `send-inquiry.php` delivery activates automatically once uploaded to cPanel (`fidipa.org`).
+
 ## Live Staging Preview (GitHub Pages)
 
 Every push to `main` triggers [deploy-pages.yml](.github/workflows/deploy-pages.yml) to build the static bundle and publish a clean client-review preview to the `gh-pages` branch:

@@ -1,0 +1,32 @@
+[build]
+  command = "npm run build"
+  publish = "new_static_site"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Hide cPanel-only files on the Netlify staging preview
+[[redirects]]
+  from = "/send-inquiry.php"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.htaccess"
+  to = "/404"
+  status = 404
+  force = true
+
+# Security & caching headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
