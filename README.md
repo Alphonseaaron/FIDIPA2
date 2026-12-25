@@ -12,10 +12,10 @@ npm run build    # Type-check & compile production files directly into new_stati
 
 ## Live Staging Preview (GitHub Pages)
 
-Every push to `main` triggers [deploy-pages.yml](.github/workflows/deploy-pages.yml) to build and publish a client-review preview to GitHub Pages:
+Every push to `main` triggers [deploy-pages.yml](.github/workflows/deploy-pages.yml) to build the static bundle and publish a clean client-review preview to the `gh-pages` branch:
 
 - **Preview URL:** `https://alphonseaaron.github.io/FIDIPA2/`
-- If Pages is not yet enabled on the repository, open **Settings → Pages** on GitHub, set **Build and deployment → Source** to **GitHub Actions**, and run the **Deploy FIDIPA Preview to GitHub Pages** workflow once.
+- If the preview URL does not appear automatically after the first push, open **Settings → Pages** on GitHub, set **Build and deployment → Source** to **Deploy from a branch**, pick **`gh-pages`** / **`/ (root)`**, and click **Save**.
 - Note: GitHub Pages hosts static files only (PHP does not run on GitHub Pages); native `send-inquiry.php` delivery activates automatically once uploaded to cPanel (`fidipa.org`).
 
 ## Deploying to cPanel (`public_html/`)
