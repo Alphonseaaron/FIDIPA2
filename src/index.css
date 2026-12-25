@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   FIDIPA — shadcn/ui Monochrome Zinc + Surgical Brand Green (#019118)
+   Zero neon glows · Zero muddy shadows · Pure hairline architectural precision
+   ========================================================================== */
+@layer base {
+  :root {
+    --background: 0 0% 100%;          /* #FFFFFF — Pure architectural gallery white */
+    --foreground: 240 10% 3.9%;       /* #09090B — shadcn Zinc 950 obsidian ink */
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --muted: 240 4.8% 96.5%;          /* #F6F6F7 — whisper neutral surface */
+    --muted-foreground: 240 3.8% 44%; /* #6B6B73 — crisp editorial secondary ink */
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --primary: 130 99% 29%;           /* #019118 — Exact FIDIPA Logo Green */
+    --primary-foreground: 0 0% 100%;
+    --brand-soft: 130 60% 96%;        /* #F0FBF2 — subtle tint for micro-badges */
+    --brand-ink: 130 96% 24%;         /* #027714 — high-contrast text green on white */
+    --border: 240 5.9% 89.5%;         /* #E4E4E7 — crisp 1px zinc-200 hairline */
+    --input: 240 5.9% 88%;
+    --ring: 130 99% 29%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;       /* #09090B — Pure shadcn Zinc 950 obsidian */
+    --foreground: 0 0% 98%;           /* #FAFAFA — Crisp alabaster */
+    --card: 240 8% 5.5%;              /* #0D0D10 — Subtle elevated zinc surface */
+    --card-foreground: 0 0% 98%;
+    --muted: 240 5% 11%;              /* #1B1B1F — Restrained dark surface */
+    --muted-foreground: 240 5% 64.9%; /* #A1A1AA — Zinc 400 secondary ink */
+    --accent: 240 4.5% 14%;
+    --accent-foreground: 0 0% 98%;
+    --primary: 130 78% 42%;           /* #17BF33 — Accessible luminous FIDIPA green */
+    --primary-foreground: 240 10% 3.9%;
+    --brand-soft: 130 45% 11%;
+    --brand-ink: 130 72% 58%;         /* #47DF60 — Crisp dark-mode brand text */
+    --border: 240 4% 16%;             /* #27272A — Razor 1px zinc-800 hairline */
+    --input: 240 4% 18%;
+    --ring: 130 78% 42%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-padding-top: 84px;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: hidden;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  img {
+    image-orientation: from-image;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+    color: hsl(var(--foreground));
+  }
+}
+
+/* Subtle architectural dot/crosshair rail utilities */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Minimalist editorial shimmer for progressive image loading */
+@keyframes editorialShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--border) / 0.55) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: editorialShimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}

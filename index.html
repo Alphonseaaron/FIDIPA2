@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FIDIPA — Friendly Integrated Development Initiative in Poverty Alleviation</title>
+    <meta
+      name="description"
+      content="Friendly Integrated Development Initiative in Poverty Alleviation (FIDIPA) — a grassroots Kenyan NGO advancing women's land rights, leadership, youth mentorship, and climate justice since 2007."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/png" href="./assets/fidipa-logo-light.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "NGO",
+        "name": "Friendly Integrated Development Initiative in Poverty Alleviation (FIDIPA)",
+        "alternateName": "FIDIPA",
+        "url": "https://fidipa.org",
+        "foundingDate": "2007",
+        "email": "fidipakenya@gmail.com",
+        "telephone": "+254735443379",
+        "sameAs": ["https://x.com/FidipaKenya"],
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Kisumu Obambo next to St. John Anglican Church Obambo",
+          "postOfficeBoxNumber": "P.O. Box 62226",
+          "postalCode": "00200",
+          "addressLocality": "Kisumu & Nairobi",
+          "addressCountry": "KE"
+        }
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('fidipa-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
