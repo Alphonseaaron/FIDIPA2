@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AnimatePresence,
   motion,
@@ -92,14 +93,6 @@ export const HeroSection: React.FC = () => {
   }, [isPaused, active]);
 
   const slide = HERO_SLIDES[active];
-
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 56;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-    }
-  };
 
   return (
     <SectionFrame id="home">
@@ -302,14 +295,18 @@ export const HeroSection: React.FC = () => {
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Button type="button" variant="primary" size="md" onClick={() => scrollTo('programs')}>
-              <span>Explore programs</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </Button>
-            <Button type="button" variant="outline" size="md" onClick={() => scrollTo('contact')}>
-              <span>Get in touch</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <Link to="/programs">
+              <Button type="button" variant="primary" size="md">
+                <span>Explore programs</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link to="/contact">
+              <Button type="button" variant="outline" size="md">
+                <span>Get in touch</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </motion.div>
       </div>

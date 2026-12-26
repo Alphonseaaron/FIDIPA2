@@ -12,7 +12,7 @@ export const AboutSection: React.FC = () => {
     <SectionFrame id="about" crosshairs>
       <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
         {/* Left Editorial Column: Heritage & Vision */}
-        <div className="px-5 py-14 sm:px-8 lg:col-span-5 lg:py-20">
+        <div className="px-5 py-10 sm:px-8 lg:col-span-5 lg:py-14">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             01 / About FIDIPA
           </p>
@@ -45,7 +45,7 @@ export const AboutSection: React.FC = () => {
 
         {/* Right Editorial Column: Mission + shadcn Hairline Accordion for Core Values */}
         <div className="flex flex-col divide-y divide-border lg:col-span-7">
-          <div className="px-5 py-14 sm:px-8 lg:py-16">
+          <div className="px-5 py-10 sm:px-8 lg:py-12">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-ink">
               Our Mission
             </p>

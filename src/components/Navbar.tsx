@@ -3,28 +3,25 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Menu, Moon, Smartphone, Sun, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { useContribute } from '../context/ContributeContext';
 import { Button } from './ui/Button';
 
 interface NavEntry {
   id: string;
   label: string;
+  route?: string;
 }
 
 const NAV_ITEMS: NavEntry[] = [
-  { id: 'home', label: 'Overview' },
+  { id: 'home', label: 'Overview', route: '/' },
   { id: 'about', label: 'Mission' },
-  { id: 'programs', label: 'Programs' },
-  { id: 'gallery', label: 'Archive' },
+  { id: 'programs', label: 'Programs', route: '/programs' },
+  { id: 'gallery', label: 'Archive', route: '/gallery' },
   { id: 'team', label: 'Leadership' },
-  { id: 'partners', label: 'Partners' },
-  { id: 'support', label: 'Support' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'contact', label: 'Contact', route: '/contact' },
 ];
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
-  const { openContribute } = useContribute();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -48,12 +45,9 @@ export const Navbar: React.FC = () => {
       const docTop = sec.getBoundingClientRect().top + window.scrollY;
       if (probe >= docTop) current = sec.id;
     }
-    if (
-      document.documentElement.scrollHeight > window.innerHeight + 64 &&
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24
-    ) {
-      current = sections[sections.length - 1].id;
-    }
+
+    // Map Home-only subsections cleanly to top nav indicators
+    if (current === 'partners') current = 'team';
     setActiveId(current);
   }, []);
 
@@ -69,10 +63,14 @@ export const Navbar: React.FC = () => {
     setMobileOpen(false);
     const state = location.state as { scrollTo?: string } | null;
 
-    if (location.pathname === '/programs') {
+    if (location.pathname.startsWith('/programs')) {
       setActiveId('programs');
-    } else if (location.pathname === '/gallery') {
+    } else if (location.pathname.startsWith('/gallery')) {
       setActiveId('gallery');
+    } else if (location.pathname.startsWith('/contact')) {
+      setActiveId('contact');
+    } else if (location.pathname.startsWith('/contribute')) {
+      setActiveId('contribute');
     } else if (state?.scrollTo) {
       setActiveId(state.scrollTo);
       scrollLockUntilRef.current = performance.now() + 950;
@@ -96,20 +94,29 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [isHome, syncActiveSection]);
 
-  const handleNav = (id: string) => {
+  const handleNav = (item: NavEntry) => {
     setMobileOpen(false);
-    if (!isHome && id === 'programs') {
-      navigate('/programs');
+
+    if (item.route && item.route !== '/') {
+      navigate(item.route);
       return;
     }
-    if (!isHome && id === 'gallery') {
-      navigate('/gallery');
+
+    if (item.id === 'home') {
+      if (isHome) {
+        setActiveId('home');
+        scrollLockUntilRef.current = performance.now() + 850;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate('/');
+      }
       return;
     }
+
     if (isHome) {
-      const el = document.getElementById(id);
+      const el = document.getElementById(item.id);
       if (el) {
-        setActiveId(id);
+        setActiveId(item.id);
         scrollLockUntilRef.current = performance.now() + 850;
         const top = el.getBoundingClientRect().top + window.scrollY - 56;
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
@@ -117,7 +124,7 @@ export const Navbar: React.FC = () => {
         settleTimerRef.current = window.setTimeout(syncActiveSection, 900);
       }
     } else {
-      navigate('/', { state: { scrollTo: id } });
+      navigate('/', { state: { scrollTo: item.id } });
     }
   };
 
@@ -164,16 +171,16 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Minimalist Desktop Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden h-full items-center gap-0.5 lg:flex">
+        <nav aria-label="Primary Navigation" className="hidden h-full items-center gap-1 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = activeId === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNav(item.id)}
+                onClick={() => handleNav(item)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-full items-center px-2.5 text-[13px] font-medium transition-colors ${
+                className={`relative flex h-full items-center px-3 text-[13px] font-medium transition-colors ${
                   active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -203,27 +210,24 @@ export const Navbar: React.FC = () => {
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handleNav('contact')}
-            className="hidden h-9 px-3 xl:inline-flex"
-          >
-            <span>Partner with us</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Button>
+          <Link to="/contact" className="hidden xl:inline-flex">
+            <Button type="button" variant="outline" size="sm" className="h-9 px-3">
+              <span>Partner with us</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
 
-          <Button
-            type="button"
-            variant="primary"
-            size="sm"
-            onClick={() => openContribute()}
-            className="inline-flex h-9 px-2.5 sm:px-3.5"
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-            <span>Contribute</span>
-          </Button>
+          <Link to="/contribute">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              className="inline-flex h-9 px-2.5 sm:px-3.5"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span>Contribute</span>
+            </Button>
+          </Link>
 
           <Button
             type="button"
@@ -256,7 +260,7 @@ export const Navbar: React.FC = () => {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNav(item.id)}
+                    onClick={() => handleNav(item)}
                     className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
                       active
                         ? 'bg-muted text-foreground'
@@ -269,29 +273,18 @@ export const Navbar: React.FC = () => {
                 );
               })}
               <div className="grid grid-cols-1 gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="md"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    openContribute();
-                  }}
-                  className="w-full"
-                >
-                  <Smartphone className="h-4 w-4" />
-                  <span>Contribute via M-Pesa</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={() => handleNav('contact')}
-                  className="w-full"
-                >
-                  <span>Partner with us</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Button>
+                <Link to="/contribute" onClick={() => setMobileOpen(false)}>
+                  <Button type="button" variant="primary" size="md" className="w-full">
+                    <Smartphone className="h-4 w-4" />
+                    <span>Contribute via M-Pesa</span>
+                  </Button>
+                </Link>
+                <Link to="/contact" onClick={() => setMobileOpen(false)}>
+                  <Button type="button" variant="outline" size="md" className="w-full">
+                    <span>Partner with us</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
             </div>
           </motion.div>

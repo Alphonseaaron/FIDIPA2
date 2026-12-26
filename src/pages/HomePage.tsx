@@ -1,24 +1,22 @@
 import React, { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Mail, Smartphone } from 'lucide-react';
 import { HeroSection } from '../components/HeroSection';
 import { AboutSection } from '../components/AboutSection';
 import { ProgramsSection } from '../components/ProgramsSection';
 import { GalleryBentoSection } from '../components/GalleryBentoSection';
 import { LeadershipSection } from '../components/LeadershipSection';
 import { PartnersSection } from '../components/PartnersSection';
-import { SupportSection } from '../components/SupportSection';
-import { ContactSection } from '../components/ContactSection';
+import { Button } from '../components/ui/Button';
+import { SectionFrame } from '../components/ui/SectionFrame';
 
 /**
- * Narrative Nonprofit Storytelling Order (backed by UX conversion research):
- * 1. Hero (Visual-first documentary slideshow + monumental headline + impact strip)
- * 2. About (The Why: heritage, vision, mission & core values)
- * 3. Programs (How we act: interactive 8-program index & dossier sheet)
- * 4. Field Archive (Human proof: real community photography immediately after programs)
- * 5. Leadership (Stewardship: scannable horizontal leadership rail)
- * 6. Partners (Institutional social proof right before giving)
- * 7. Support (Direct M-Pesa Paybill & Safaricom STK Push contribution)
- * 8. Contact (Frictionless direct correspondence to fidipakenya@gmail.com)
+ * Concise, High-Craft Executive Landing Page
+ * Dedicated pages handle deep workflows:
+ * - /programs & /programs/:slug (Dynamic program dossiers)
+ * - /gallery (Searchable 60-photo archive)
+ * - /contribute (Dedicated M-Pesa Paybill & instant phone prompt page)
+ * - /contact (Dedicated offices & correspondence page)
  */
 export const HomePage: React.FC = () => {
   const location = useLocation();
@@ -39,7 +37,6 @@ export const HomePage: React.FC = () => {
     if (state?.scrollTo) {
       const targetId = state.scrollTo;
       handledStateJumpRef.current = true;
-      // Erase history.state immediately so refreshing the browser never repeats the jump
       navigate('/', { replace: true, state: null });
 
       if (scrollTimerRef.current !== null) {
@@ -67,8 +64,59 @@ export const HomePage: React.FC = () => {
       <GalleryBentoSection />
       <LeadershipSection />
       <PartnersSection />
-      <SupportSection />
-      <ContactSection />
+
+      {/* Compact Editorial Conversion Band -> Dedicated /contribute & /contact Pages */}
+      <SectionFrame subtle crosshairs>
+        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="flex flex-col justify-between gap-6 px-5 py-10 sm:px-8 lg:py-12">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-ink">
+                Support Grassroots Impact
+              </p>
+              <h2 className="mt-2 font-serif text-[clamp(1.75rem,3vw,2.35rem)] font-normal leading-tight text-foreground">
+                Contribute directly via <span className="italic">M-Pesa Paybill.</span>
+              </h2>
+              <p className="mt-2.5 max-w-[44ch] text-[14px] leading-relaxed text-muted-foreground">
+                Back women&apos;s land rights, rural girls&apos; mentorship, and community tree
+                nurseries with an instant mobile payment prompt or Paybill transfer.
+              </p>
+            </div>
+            <div>
+              <Link to="/contribute">
+                <Button type="button" variant="primary" size="md">
+                  <Smartphone className="h-4 w-4" />
+                  <span>Go to Contribute page</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-6 px-5 py-10 sm:px-8 lg:py-12">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Partnerships &amp; Inquiries
+              </p>
+              <h2 className="mt-2 font-serif text-[clamp(1.75rem,3vw,2.35rem)] font-normal leading-tight text-foreground">
+                Collaborate with <span className="italic">our team.</span>
+              </h2>
+              <p className="mt-2.5 max-w-[44ch] text-[14px] leading-relaxed text-muted-foreground">
+                Reach our Kisumu or Nairobi offices for institutional partnerships, grants,
+                research, or community legal support.
+              </p>
+            </div>
+            <div>
+              <Link to="/contact">
+                <Button type="button" variant="outline" size="md">
+                  <Mail className="h-4 w-4" />
+                  <span>Open Contact page</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </SectionFrame>
     </main>
   );
 };

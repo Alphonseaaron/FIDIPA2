@@ -92,13 +92,18 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => goSection('support')} className="font-medium text-brand-ink hover:underline">
+                <Link to="/contribute" className="font-medium text-brand-ink hover:underline">
                   Support via M-Pesa
-                </button>
+                </Link>
               </li>
               <li>
                 <Link to="/gallery" className="hover:text-foreground">
                   Photo Archive
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-foreground">
+                  Contact
                 </Link>
               </li>
             </ul>
@@ -111,22 +116,22 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="mt-3.5 space-y-2 text-[13px] text-muted-foreground">
               <li>
-                <Link to="/programs" state={{ scrollTo: 'women-land-rights-food-security' }} className="hover:text-foreground">
+                <Link to="/programs/women-land-rights-food-security" className="hover:text-foreground">
                   Women&apos;s Land Rights
                 </Link>
               </li>
               <li>
-                <Link to="/programs" state={{ scrollTo: 'women-leadership-socio-economic' }} className="hover:text-foreground">
+                <Link to="/programs/women-leadership-socio-economic" className="hover:text-foreground">
                   Women&apos;s Leadership
                 </Link>
               </li>
               <li>
-                <Link to="/programs" state={{ scrollTo: 'climate-justice-resilience' }} className="hover:text-foreground">
+                <Link to="/programs/climate-justice-resilience" className="hover:text-foreground">
                   Climate Justice &amp; Livelihoods
                 </Link>
               </li>
               <li>
-                <Link to="/programs" state={{ scrollTo: 'youth-engagement' }} className="hover:text-foreground">
+                <Link to="/programs/youth-engagement" className="hover:text-foreground">
                   Youth Soft Skills &amp; Advocacy
                 </Link>
               </li>

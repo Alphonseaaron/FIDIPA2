@@ -131,7 +131,7 @@ if ($isPlaceholder) {
     echo json_encode([
         'ok' => false,
         'code' => 'NOT_CONFIGURED',
-        'error' => 'Automatic M-Pesa STK Push is ready and awaiting Safaricom Daraja API keys on fidipa.org. You can contribute right now using the M-Pesa Paybill instructions below.',
+        'error' => 'Instant phone prompts are being finalized. You can complete your contribution directly using the M-Pesa Paybill details below.',
     ]);
     exit;
 }
@@ -140,8 +140,8 @@ if (!function_exists('curl_init')) {
     http_response_code(500);
     echo json_encode([
         'ok' => false,
-        'code' => 'CURL_MISSING',
-        'error' => 'PHP cURL extension is not enabled on this server. Please use manual M-Pesa Paybill below.',
+        'code' => 'SERVICE_UNAVAILABLE',
+        'error' => "We couldn't send the M-Pesa prompt automatically right now. Please use the M-Pesa Paybill details below.",
     ]);
     exit;
 }

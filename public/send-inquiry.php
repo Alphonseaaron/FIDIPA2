@@ -169,8 +169,7 @@ if ($sent) {
     http_response_code(200);
     echo json_encode([
         'ok' => true,
-        'channel' => 'cpanel-php',
-        'message' => 'Your inquiry has been delivered to fidipakenya@gmail.com. Our team typically responds within 2 business days.',
+        'message' => 'Thank you! We have received your message and our team will respond within 2 business days.',
     ]);
     exit;
 }
@@ -178,5 +177,5 @@ if ($sent) {
 http_response_code(500);
 echo json_encode([
     'ok' => false,
-    'error' => 'The server mail transport could not deliver the message automatically. Please use direct email below.',
+    'error' => "We couldn't submit your message right now. Please try again or reach us directly via email or telephone.",
 ]);

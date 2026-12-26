@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -35,23 +35,53 @@ interface FieldErrors {
 type SubmitState =
   | { status: 'idle' }
   | { status: 'submitting' }
-  | { status: 'sent'; channel: string; note?: string }
+  | { status: 'sent'; note?: string }
   | { status: 'fallback'; reason: string };
 
-export const ContactSection: React.FC = () => {
+interface ContactSectionProps {
+  initialTopic?: string;
+  standalone?: boolean;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs = 15000
+): Promise<Response> {
+  const controller = new AbortController();
+  const id = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    window.clearTimeout(id);
+  }
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  initialTopic,
+  standalone = false,
+}) => {
   const { toast } = useToast();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [organization, setOrganization] = useState('');
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const [topic, setTopic] = useState(
+    initialTopic && TOPICS.includes(initialTopic) ? initialTopic : TOPICS[0]
+  );
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle' });
+
+  useEffect(() => {
+    if (initialTopic && TOPICS.includes(initialTopic)) {
+      setTopic(initialTopic);
+    }
+  }, [initialTopic]);
 
   const validateField = (field: keyof FieldErrors, value: string): string | undefined => {
     const trimmed = value.trim();
@@ -90,6 +120,9 @@ export const ContactSection: React.FC = () => {
     setter: React.Dispatch<React.SetStateAction<string>>
   ) => {
     setter(value);
+    if (submitState.status === 'fallback') {
+      setSubmitState({ status: 'idle' });
+    }
     if (touched[field]) {
       setErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
     }
@@ -120,6 +153,8 @@ export const ContactSection: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitState.status === 'submitting') return;
+
     setTouched({ name: true, email: true, message: true });
     const nextErrors = validateAll();
     setErrors(nextErrors);
@@ -127,6 +162,15 @@ export const ContactSection: React.FC = () => {
     if (Object.keys(nextErrors).length > 0) {
       const firstKey = Object.keys(nextErrors)[0];
       document.getElementById(`inq-${firstKey}`)?.focus();
+      return;
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSubmitState({
+        status: 'fallback',
+        reason:
+          'You appear to be offline right now. Your message is safely kept below — reconnect and try again, or send it directly using your email app.',
+      });
       return;
     }
 
@@ -141,13 +185,17 @@ export const ContactSection: React.FC = () => {
       website: honeypot,
     };
 
-    // 1. Primary path: Native cPanel PHP mailer (zero external dependencies on fidipa.org)
+    // Primary endpoint
     try {
-      const res = await fetch('./send-inquiry.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetchWithTimeout(
+        './send-inquiry.php',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        },
+        15000
+      );
 
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
@@ -155,61 +203,68 @@ export const ContactSection: React.FC = () => {
         if (res.ok && data.ok) {
           setSubmitState({
             status: 'sent',
-            channel: 'cpanel-php',
             note: data.message,
           });
-          toast('Inquiry delivered', `Sent directly to ${RECIPIENT_EMAIL}`);
+          toast('Message received', 'Thank you for reaching out to FIDIPA.');
           return;
         }
         if (res.status === 422 && data.fields) {
           setErrors(data.fields);
           setSubmitState({ status: 'idle' });
+          const firstField = Object.keys(data.fields)[0];
+          if (firstField) document.getElementById(`inq-${firstField}`)?.focus();
+          return;
+        }
+        if (res.status === 429 && data.error) {
+          setSubmitState({ status: 'fallback', reason: data.error });
           return;
         }
       }
     } catch {
-      // Proceed to relay fallback if PHP endpoint isn't active on this host
+      // Try backup relay below
     }
 
-    // 2. Backup path: Direct AJAX relay to fidipakenya@gmail.com (for static/non-PHP hosts)
+    // Secondary backup relay
     try {
-      const relayRes = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: payload.name,
-          email: payload.email,
-          organization: payload.organization || 'Not specified',
-          topic: payload.topic,
-          message: payload.message,
-          _subject: `[FIDIPA Website] ${payload.topic} — ${payload.name}`,
-          _replyto: payload.email,
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      });
+      const relayRes = await fetchWithTimeout(
+        `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            organization: payload.organization || 'Not specified',
+            topic: payload.topic,
+            message: payload.message,
+            _subject: `[FIDIPA Website] ${payload.topic} — ${payload.name}`,
+            _replyto: payload.email,
+            _template: 'table',
+            _captcha: 'false',
+          }),
+        },
+        15000
+      );
 
       if (relayRes.ok) {
         const relayData = await relayRes.json().catch(() => ({}));
         if (relayData.success === 'true' || relayData.success === true || relayRes.status === 200) {
           setSubmitState({
             status: 'sent',
-            channel: 'relay',
-            note: `Your inquiry has been queued for ${RECIPIENT_EMAIL}.`,
+            note: `Thank you, ${payload.name}. We have received your message and our team will reply within 2 business days.`,
           });
-          toast('Inquiry sent', `Forwarded to ${RECIPIENT_EMAIL}`);
+          toast('Message sent', 'Thank you for reaching out to FIDIPA.');
           return;
         }
       }
     } catch {
-      // Offline or blocked — present graceful zero-loss fallback below
+      // Preserve draft cleanly below
     }
 
-    // 3. Offline / zero-loss fallback: keep user's message intact with one-click mail app & copy
     setSubmitState({
       status: 'fallback',
       reason:
-        'Automatic delivery requires the live cPanel PHP host (fidipa.org) or an active internet connection. Your message has been preserved below so nothing is lost.',
+        "We couldn't submit your message automatically right now, so we've kept everything you wrote ready below. You can send it via your email app or copy it in one click.",
     });
   };
 
@@ -262,24 +317,38 @@ export const ContactSection: React.FC = () => {
     'flex h-10 w-full rounded-md border bg-background px-3 py-2 text-[14px] text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background';
 
   return (
-    <SectionFrame id="contact" subtle crosshairs className="scroll-mt-14">
+    <SectionFrame id="contact" subtle={!standalone} crosshairs className="scroll-mt-14">
       <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-        {/* Left: Editorial Invitation & Structured Contact Directory */}
+        {/* Left: Structured Contact Directory */}
         <div className="bg-background lg:col-span-5">
-          <div className="border-b border-border px-5 py-12 sm:px-8 lg:py-16">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              07 / Contact
-            </p>
-            <MaskedReveal>
-              <h2 className="mt-3 font-serif text-[clamp(2.1rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.02em] text-foreground">
-                Let&apos;s build <span className="italic">resilient</span> communities together.
+          {!standalone ? (
+            <div className="border-b border-border px-5 py-12 sm:px-8 lg:py-16">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Contact
+              </p>
+              <MaskedReveal>
+                <h2 className="mt-3 font-serif text-[clamp(2.1rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.02em] text-foreground">
+                  Let&apos;s build <span className="italic">resilient</span> communities together.
+                </h2>
+              </MaskedReveal>
+              <p className="mt-3 text-[14px] leading-[1.7] text-muted-foreground">
+                For grant partnerships, institutional coalitions, community legal guidance, or
+                grassroots solidarity across Kisumu, Nairobi, and Kwale.
+              </p>
+            </div>
+          ) : (
+            <div className="border-b border-border px-5 py-7 sm:px-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Secretariat &amp; Offices
+              </p>
+              <h2 className="mt-2 text-[1.2rem] font-semibold tracking-[-0.02em] text-foreground">
+                Direct contact details
               </h2>
-            </MaskedReveal>
-            <p className="mt-3 text-[14px] leading-[1.7] text-muted-foreground">
-              For grant partnerships, institutional coalitions, community legal guidance, or
-              grassroots solidarity across Kisumu, Nairobi, and Kwale.
-            </p>
-          </div>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                Visit, call, or copy any of our office details below.
+              </p>
+            </div>
+          )}
 
           <div className="divide-y divide-border">
             {directoryRows.map((row) => (
@@ -324,19 +393,17 @@ export const ContactSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Baymard-Grade shadcn Correspondence Form with Live Delivery */}
-        <div className="bg-background px-5 py-12 sm:px-8 lg:col-span-7 lg:py-16">
+        {/* Right: Friendly Correspondence Form */}
+        <div className="bg-background px-5 py-10 sm:px-8 lg:col-span-7 lg:py-12">
           <div className="max-w-[560px]">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-ink">
-              Direct Correspondence
+              Write To Us
             </p>
             <h3 className="mt-2 text-[1.25rem] font-semibold tracking-[-0.02em] text-foreground">
-              Send a message to FIDIPA&apos;s secretariat
+              Send us a message
             </h3>
             <p className="mt-1.5 text-[13.5px] text-muted-foreground">
-              Messages are delivered straight to{' '}
-              <span className="font-medium text-foreground">{RECIPIENT_EMAIL}</span> with your
-              reply address attached.
+              Fill in the form below and a member of our team will respond promptly.
             </p>
 
             {submitState.status === 'sent' ? (
@@ -349,16 +416,16 @@ export const ContactSection: React.FC = () => {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <div>
                     <h4 className="text-[15px] font-semibold text-foreground">
-                      Inquiry delivered to FIDIPA
+                      Thank you — message received
                     </h4>
                     <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
                       {submitState.note ||
-                        `Thank you, ${name.trim()}. Your message regarding "${topic}" has been sent to ${RECIPIENT_EMAIL}.`}
+                        `Thank you, ${name.trim()}. We've received your inquiry regarding "${topic}" and will be in touch soon.`}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2.5">
                       <Button type="button" variant="outline" size="sm" onClick={resetForm}>
                         <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Send another inquiry</span>
+                        <span>Send another message</span>
                       </Button>
                     </div>
                   </div>
@@ -371,7 +438,7 @@ export const ContactSection: React.FC = () => {
                 noValidate
                 aria-busy={submitState.status === 'submitting'}
               >
-                {/* Hidden honeypot field for bot filtering */}
+                {/* Hidden honeypot field */}
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="inq-website">Website</label>
                   <input
@@ -405,7 +472,11 @@ export const ContactSection: React.FC = () => {
                       }`}
                     />
                     {errors.name && (
-                      <p id="inq-name-error" role="alert" className="flex items-center gap-1.5 text-[12px] text-red-600 dark:text-red-400">
+                      <p
+                        id="inq-name-error"
+                        role="alert"
+                        className="flex items-center gap-1.5 text-[12px] text-red-600 dark:text-red-400"
+                      >
                         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                         <span>{errors.name}</span>
                       </p>
@@ -432,7 +503,11 @@ export const ContactSection: React.FC = () => {
                       }`}
                     />
                     {errors.email && (
-                      <p id="inq-email-error" role="alert" className="flex items-center gap-1.5 text-[12px] text-red-600 dark:text-red-400">
+                      <p
+                        id="inq-email-error"
+                        role="alert"
+                        className="flex items-center gap-1.5 text-[12px] text-red-600 dark:text-red-400"
+                      >
                         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                         <span>{errors.email}</span>
                       </p>
@@ -500,7 +575,11 @@ export const ContactSection: React.FC = () => {
                     }`}
                   />
                   {errors.message && (
-                    <p id="inq-message-error" role="alert" className="flex items-center gap-1.5 text-[12px] text-red-600 dark:text-red-400">
+                    <p
+                      id="inq-message-error"
+                      role="alert"
+                      className="flex items-center gap-1.5 text-[12px] text-red-600 dark:text-red-400"
+                    >
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                       <span>{errors.message}</span>
                     </p>
@@ -512,7 +591,7 @@ export const ContactSection: React.FC = () => {
                     role="alert"
                     className="rounded-lg border border-border bg-muted/60 p-4 text-[13px]"
                   >
-                    <p className="font-medium text-foreground">Direct email options ready</p>
+                    <p className="font-medium text-foreground">Send directly instead</p>
                     <p className="mt-1 leading-relaxed text-muted-foreground">
                       {submitState.reason}
                     </p>
@@ -530,13 +609,13 @@ export const ContactSection: React.FC = () => {
                         onClick={() =>
                           handleCopy(
                             'inquiry-draft',
-                            'Formatted message',
+                            'Message draft',
                             `To: ${RECIPIENT_EMAIL}\nSubject: [FIDIPA Inquiry] ${topic} — ${name}\nFrom: ${name} <${email}>\n\n${message}`
                           )
                         }
                       >
                         <Copy className="h-3.5 w-3.5" />
-                        <span>Copy formatted message</span>
+                        <span>Copy message</span>
                       </Button>
                     </div>
                   </div>
@@ -544,7 +623,7 @@ export const ContactSection: React.FC = () => {
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                   <p className="text-[12px] text-muted-foreground">
-                    Delivered directly to {RECIPIENT_EMAIL} · Typical reply within 2 business days.
+                    We typically respond within 2 business days.
                   </p>
                   <Button
                     type="submit"
@@ -559,7 +638,7 @@ export const ContactSection: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <span>Send inquiry</span>
+                        <span>Send message</span>
                         <ArrowUpRight className="h-4 w-4" />
                       </>
                     )}
