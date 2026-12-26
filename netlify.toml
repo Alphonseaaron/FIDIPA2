@@ -7,7 +7,7 @@
 
 # Hide cPanel-only files on the Netlify staging preview
 [[redirects]]
-  from = "/send-inquiry.php"
+  from = "/*.php"
   to = "/404"
   status = 404
   force = true

@@ -501,3 +501,44 @@ export const FULL_GALLERY_PHOTOS: GalleryPhoto[] = [
   { src: './assets/20250531_143420.jpg', cat: 'community', title: 'Grassroots Field Forum — May 2025' },
   { src: './assets/20250531_143746.jpg', cat: 'community', title: 'Community Dialogue & Documentation — May 2025' },
 ];
+
+export interface ContributionPreset {
+  amount: number;
+  impact: string;
+}
+
+export interface ContributionCause {
+  id: string;
+  label: string;
+  accountRef: string;
+}
+
+/**
+ * Centralized M-Pesa Paybill Configuration
+ * Replace `paybill` and flip `isPlaceholder` to `false` once FIDIPA confirms
+ * its official Safaricom Paybill number and Daraja API keys on cPanel.
+ */
+export const MPESA_CONFIG = {
+  paybill: '000000',
+  defaultAccount: 'FIDIPA',
+  isPlaceholder: true,
+  minAmount: 10,
+  maxAmount: 150000,
+};
+
+export const CONTRIBUTION_PRESETS: ContributionPreset[] = [
+  { amount: 500, impact: 'Mentorship & life-skills materials for 2 rural primary school students' },
+  { amount: 1000, impact: 'Native tree nursery saplings for a women-led climate resilience group' },
+  { amount: 2500, impact: "Community paralegal follow-up clinic defending women's land tenure" },
+  { amount: 5000, impact: 'Youth TVET creative thinking & entrepreneurship workshop kit' },
+  { amount: 10000, impact: 'Climate-smart agribusiness seed support for widows & women with disabilities' },
+];
+
+export const CONTRIBUTION_CAUSES: ContributionCause[] = [
+  { id: 'general', label: 'General Grassroots Fund (Where Most Needed)', accountRef: 'FIDIPA' },
+  { id: 'land', label: "Women's Land Rights & Food Security", accountRef: 'FIDIPA-LAND' },
+  { id: 'leadership', label: "Women's Leadership & Enterprise", accountRef: 'FIDIPA-LEAD' },
+  { id: 'climate', label: 'Climate Justice & Tree Nurseries', accountRef: 'FIDIPA-CLIM' },
+  { id: 'youth', label: 'Youth & Girls School Mentorship', accountRef: 'FIDIPA-YOUTH' },
+  { id: 'wwd', label: 'Widows, WWD & Vulnerable Families', accountRef: 'FIDIPA-CARE' },
+];

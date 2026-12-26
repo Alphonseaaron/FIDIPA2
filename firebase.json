@@ -5,7 +5,7 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "send-inquiry.php",
+      "*.php",
       ".htaccess"
     ],
     "headers": [

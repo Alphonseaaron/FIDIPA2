@@ -6,6 +6,7 @@ import { ProgramsSection } from '../components/ProgramsSection';
 import { GalleryBentoSection } from '../components/GalleryBentoSection';
 import { LeadershipSection } from '../components/LeadershipSection';
 import { PartnersSection } from '../components/PartnersSection';
+import { SupportSection } from '../components/SupportSection';
 import { ContactSection } from '../components/ContactSection';
 
 /**
@@ -15,8 +16,9 @@ import { ContactSection } from '../components/ContactSection';
  * 3. Programs (How we act: interactive 8-program index & dossier sheet)
  * 4. Field Archive (Human proof: real community photography immediately after programs)
  * 5. Leadership (Stewardship: scannable horizontal leadership rail)
- * 6. Partners (Institutional social proof right before conversion)
- * 7. Contact (Frictionless direct correspondence to fidipakenya@gmail.com)
+ * 6. Partners (Institutional social proof right before giving)
+ * 7. Support (Direct M-Pesa Paybill & Safaricom STK Push contribution)
+ * 8. Contact (Frictionless direct correspondence to fidipakenya@gmail.com)
  */
 export const HomePage: React.FC = () => {
   const location = useLocation();
@@ -65,6 +67,7 @@ export const HomePage: React.FC = () => {
       <GalleryBentoSection />
       <LeadershipSection />
       <PartnersSection />
+      <SupportSection />
       <ContactSection />
     </main>
   );

@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p pages_preview
           cp -r new_static_site/. pages_preview/
-          rm -f pages_preview/send-inquiry.php pages_preview/.htaccess
+          rm -f pages_preview/*.php pages_preview/.htaccess
           touch pages_preview/.nojekyll
           cd pages_preview
           git init -b gh-pages

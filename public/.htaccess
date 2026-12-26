@@ -1,10 +1,21 @@
-# FIDIPA Static SPA + Native PHP Mailer — cPanel / Apache Configuration
+# FIDIPA Static SPA + Native PHP Mailer & M-Pesa Daraja — cPanel / Apache Configuration
 Options -Indexes
+
+# Block direct browser access to M-Pesa credential config files
+<FilesMatch "^mpesa-config(\.example)?\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Keep native PHP mailer directly accessible
-  RewriteRule ^send-inquiry\.php$ - [L]
+  # Keep native PHP endpoints directly accessible
+  RewriteRule ^(send-inquiry|mpesa-stk|mpesa-callback|mpesa-status)\.php$ - [L]
   # Redirect legacy static bookmarks cleanly into the SPA views
   RewriteRule ^programs\.html$ index.html#/programs [R=301,L,NE]
   RewriteRule ^gallery\.html$ index.html#/gallery [R=301,L,NE]

@@ -42,6 +42,15 @@ No Node.js, external CDN, or paid mail service is required on cPanel:
 4. Upload `fidipa-website.zip` and click **Extract** directly into `public_html/`.
 5. Delete `fidipa-website.zip` once extracted and visit `https://fidipa.org/`.
 
+## Enabling Live M-Pesa Paybill STK Push on cPanel (`fidipa.org`)
+
+The site includes a zero-dependency Safaricom Daraja PHP backend (`mpesa-stk.php`, `mpesa-callback.php`, `mpesa-status.php`):
+
+1. Replace the placeholder Paybill number in `src/data/fidipaData.ts` (`MPESA_CONFIG.paybill` and set `isPlaceholder: false`) and run `npm run build`.
+2. On cPanel, upload the contents of `new_static_site/` into `public_html/`.
+3. Copy `public/mpesa-config.example.php` to **`mpesa-config.php`** on cPanel (placed either one directory above `public_html/` or inside `public_html/` — direct browser access is denied in `.htaccess`) and fill in your Safaricom Daraja `consumer_key`, `consumer_secret`, `shortcode` (Paybill), `passkey`, and `environment` (`'sandbox'` for testing, `'production'` for live).
+4. Ensure `https://fidipa.org/mpesa-callback.php` is reachable over HTTPS — Safaricom posts completed payment receipts there automatically and emails a confirmation to `fidipakenya@gmail.com`.
+
 ## Ensuring Contact Form Delivery to `fidipakenya@gmail.com`
 
 `send-inquiry.php` runs natively on cPanel PHP and sends contact inquiries directly to `fidipakenya@gmail.com` using SPF/DKIM-aligned headers (`From: no-reply@fidipa.org` + `Reply-To:` set to the visitor's email so clicking **Reply** in Gmail replies directly to the sender).

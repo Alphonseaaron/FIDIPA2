@@ -92,6 +92,11 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => goSection('support')} className="font-medium text-brand-ink hover:underline">
+                  Support via M-Pesa
+                </button>
+              </li>
+              <li>
                 <Link to="/gallery" className="hover:text-foreground">
                   Photo Archive
                 </Link>

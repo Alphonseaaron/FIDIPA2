@@ -1,17 +1,30 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Maximize2 } from 'lucide-react';
+import { ArrowUpRight, Maximize2, Smartphone } from 'lucide-react';
 import { PROGRAMS_DATA, ProgramItem } from '../data/fidipaData';
 import { useLightbox } from '../context/LightboxContext';
+import { useContribute } from '../context/ContributeContext';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
 import { MaskedReveal, ProgressiveImage } from './ui/MotionPrimitives';
 import { SectionFrame } from './ui/SectionFrame';
 import { Sheet } from './ui/Sheet';
 
+const PROGRAM_TO_CAUSE: Record<string, string> = {
+  'women-land-rights-food-security': 'land',
+  'women-leadership-socio-economic': 'leadership',
+  'climate-justice-resilience': 'climate',
+  'widows-disability-agribusiness': 'wwd',
+  'women-prison-project': 'wwd',
+  'grandmothers-ovc-project': 'wwd',
+  'youth-engagement': 'youth',
+  'school-mentorship-program': 'youth',
+};
+
 export const ProgramsSection: React.FC = () => {
   const { openLightbox } = useLightbox();
+  const { openContribute } = useContribute();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [sheetProgram, setSheetProgram] = useState<ProgramItem | null>(null);
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -284,14 +297,28 @@ export const ProgramsSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="border-t border-border pt-5">
+            <div className="grid grid-cols-1 gap-2.5 border-t border-border pt-5 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                className="w-full"
+                onClick={() => {
+                  const targetCause = PROGRAM_TO_CAUSE[sheetProgram.slug] || 'general';
+                  setSheetProgram(null);
+                  openContribute(targetCause);
+                }}
+              >
+                <Smartphone className="h-4 w-4" />
+                <span>Support via M-Pesa</span>
+              </Button>
               <Link
                 to="/programs"
                 state={{ scrollTo: sheetProgram.slug }}
                 onClick={() => setSheetProgram(null)}
               >
-                <Button type="button" variant="ink" size="md" className="w-full">
-                  <span>View on full Programs page</span>
+                <Button type="button" variant="outline" size="md" className="w-full">
+                  <span>Full Programs page</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
               </Link>

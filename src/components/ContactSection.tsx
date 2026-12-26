@@ -268,7 +268,7 @@ export const ContactSection: React.FC = () => {
         <div className="bg-background lg:col-span-5">
           <div className="border-b border-border px-5 py-12 sm:px-8 lg:py-16">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              06 / Contact
+              07 / Contact
             </p>
             <MaskedReveal>
               <h2 className="mt-3 font-serif text-[clamp(2.1rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.02em] text-foreground">

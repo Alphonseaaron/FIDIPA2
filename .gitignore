@@ -25,6 +25,9 @@ netlify_preview
 *.sln
 *.sw?
 
-# Environment variables
+# Environment & server-only credentials
 .env
 .env.*
+public/mpesa-config.php
+new_static_site/mpesa-config.php
+mpesa-config.php

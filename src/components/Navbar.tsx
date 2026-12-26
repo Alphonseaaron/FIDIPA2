@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Smartphone, Sun, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useContribute } from '../context/ContributeContext';
 import { Button } from './ui/Button';
 
 interface NavEntry {
@@ -17,11 +18,13 @@ const NAV_ITEMS: NavEntry[] = [
   { id: 'gallery', label: 'Archive' },
   { id: 'team', label: 'Leadership' },
   { id: 'partners', label: 'Partners' },
+  { id: 'support', label: 'Support' },
   { id: 'contact', label: 'Contact' },
 ];
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
+  const { openContribute } = useContribute();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -161,7 +164,7 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Minimalist Desktop Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden h-full items-center gap-1 lg:flex">
+        <nav aria-label="Primary Navigation" className="hidden h-full items-center gap-0.5 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = activeId === item.id;
             return (
@@ -170,7 +173,7 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() => handleNav(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-full items-center px-3 text-[13px] font-medium transition-colors ${
+                className={`relative flex h-full items-center px-2.5 text-[13px] font-medium transition-colors ${
                   active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -202,13 +205,24 @@ export const Navbar: React.FC = () => {
 
           <Button
             type="button"
-            variant="primary"
+            variant="outline"
             size="sm"
             onClick={() => handleNav('contact')}
-            className="hidden h-9 px-3.5 sm:inline-flex"
+            className="hidden h-9 px-3 xl:inline-flex"
           >
             <span>Partner with us</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
+          </Button>
+
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => openContribute()}
+            className="inline-flex h-9 px-2.5 sm:px-3.5"
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            <span>Contribute</span>
           </Button>
 
           <Button
@@ -254,10 +268,23 @@ export const Navbar: React.FC = () => {
                   </button>
                 );
               })}
-              <div className="pt-2">
+              <div className="grid grid-cols-1 gap-2 pt-2">
                 <Button
                   type="button"
                   variant="primary"
+                  size="md"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openContribute();
+                  }}
+                  className="w-full"
+                >
+                  <Smartphone className="h-4 w-4" />
+                  <span>Contribute via M-Pesa</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
                   size="md"
                   onClick={() => handleNav('contact')}
                   className="w-full"
